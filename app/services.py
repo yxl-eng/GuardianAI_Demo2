@@ -41,7 +41,8 @@ class OrderService:
             raise OrderNotFoundError(f"order {order_id} not found")
 
         # BUG: non-owner users are absent from permissions and this raises KeyError.
-        if not order["permissions"][user_id]["can_cancel"]:
+        user_permissions = order["permissions"].get(user_id)
+        if user_permissions is None or not user_permissions["can_cancel"]:
             raise ForbiddenOrderActionError("user cannot cancel this order")
 
         order["status"] = "cancelled"
