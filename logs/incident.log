@@ -1,0 +1,9 @@
+2026-04-28 20:30:00 service=fastapi-order-service env=local request_id=order-cancel-403
+POST /orders/ord-100/cancel
+user_id=user-2 expected_status=403
+Traceback (most recent call last):
+  File "C:\Users\86137\Desktop\Feishu_code_reviewer\demo_services\fastapi-order-service\app\main.py", line 55, in cancel_order
+    return service.cancel_order(order_id, user_id=user_id)
+  File "C:\Users\86137\Desktop\Feishu_code_reviewer\demo_services\fastapi-order-service\app\services.py", line 42, in cancel_order
+    if not order["permissions"][user_id]["can_cancel"]:
+KeyError: 'user-2'
