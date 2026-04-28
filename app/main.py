@@ -29,7 +29,7 @@ async def forbidden_order_action_handler(request: Request, exc: ForbiddenOrderAc
 
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-    _write_traceback(request)
+    _write_traceback(request, exc)
     return JSONResponse(status_code=500, content={"error": "internal server error"})
 
 
@@ -59,7 +59,7 @@ def cancel_order(order_id: str, user_id: str = Depends(current_user_id)) -> dict
     return service.cancel_order(order_id, user_id=user_id)
 
 
-def _write_traceback(request: Request) -> None:
+def _write_traceback(request: Request, exc: Exception) -> None:
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     user_id = request.headers.get("X-User-Id", "unknown")
     with LOG_PATH.open("a", encoding="utf-8") as handle:
@@ -67,4 +67,4 @@ def _write_traceback(request: Request) -> None:
             f"service=fastapi-order-service env=local method={request.method} "
             f"path={request.url.path} user_id={user_id} expected_status=403\n"
         )
-        handle.write(traceback.format_exc())
+        handle.write("".join(traceback.format_exception(type(exc), exc, exc.__traceback__)))
